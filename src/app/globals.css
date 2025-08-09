@@ -24,3 +24,29 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* Light theme for FullCalendar on /calendar */
+.calendar-light {
+  /* Base */
+  --fc-page-bg-color: #ffffff;
+  --fc-text-color: #111827; /* gray-900 */
+  --fc-border-color: #e5e7eb; /* gray-200 */
+  --fc-neutral-bg-color: #f9fafb; /* gray-50 */
+  --fc-neutral-text-color: #6b7280; /* gray-500 */
+
+  /* Today/now indicators */
+  --fc-today-bg-color: rgba(59, 130, 246, 0.08); /* blue-500 @ 8% */
+  --fc-now-indicator-color: #ef4444; /* red-500 */
+
+  /* Buttons */
+  --fc-button-text-color: #111827;
+  --fc-button-bg-color: #f3f4f6; /* gray-100 */
+  --fc-button-border-color: #e5e7eb; /* gray-200 */
+  --fc-button-hover-bg-color: #e5e7eb; /* gray-200 */
+  --fc-button-hover-border-color: #d1d5db; /* gray-300 */
+  --fc-button-active-bg-color: #d1d5db; /* gray-300 */
+  --fc-button-active-border-color: #9ca3af; /* gray-400 */
+
+  /* Events (background colors set per status via props; keep text dark) */
+  --fc-event-text-color: #111827; /* gray-900 */
+}
