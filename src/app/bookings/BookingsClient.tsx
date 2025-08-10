@@ -9,8 +9,8 @@ type Row = {
   phoneNumber: string;
   status: BookingStatus;
   reasonForVisit: string | null;
-  startLocal: Date;
-  endLocal: Date;
+  startUtc: string;
+  endUtc: string;
   createdAtLocal: Date;
 };
 
@@ -37,8 +37,8 @@ export default function BookingsClient() {
         const data: Booking[] = await res.json();
         if (cancelled) return;
         const mapped: Row[] = data.map((b) => {
-          const startLocal = new Date(b.dateTime);
-          const endLocal = new Date(startLocal.getTime() + 30 * 60 * 1000);
+          const startUtc = b.dateTime;
+          const endUtc = new Date(new Date(b.dateTime).getTime() + 30 * 60 * 1000).toISOString();
           const createdAtLocal = new Date(b.createdAt);
           return {
             id: b.id,
@@ -46,8 +46,8 @@ export default function BookingsClient() {
             phoneNumber: b.phoneNumber,
             status: b.status,
             reasonForVisit: b.reasonForVisit,
-            startLocal,
-            endLocal,
+            startUtc,
+            endUtc,
             createdAtLocal,
           };
         });
@@ -98,8 +98,8 @@ export default function BookingsClient() {
                 <td className="px-4 py-3">
                   <StatusBadge status={r.status} />
                 </td>
-                <td className="px-4 py-3 text-gray-700">{formatDate(r.startLocal)}</td>
-                <td className="px-4 py-3 text-gray-700">{formatTimeRange(r.startLocal, r.endLocal)}</td>
+                <td className="px-4 py-3 text-gray-700">{formatDateUtc(r.startUtc)}</td>
+                <td className="px-4 py-3 text-gray-700">{formatTimeRangeUtc(r.startUtc, r.endUtc)}</td>
                 <td className="px-4 py-3 text-gray-700">{r.reasonForVisit || "—"}</td>
                 <td className="px-4 py-3 text-gray-700">{formatDateTime(r.createdAtLocal)}</td>
               </tr>
@@ -146,14 +146,29 @@ function two(n: number) {
   return n.toString().padStart(2, "0");
 }
 
-function formatDate(d: Date) {
-  return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+function formatDateUtc(utcString: string) {
+  // Parse UTC string and format date without timezone conversion
+  const year = utcString.substring(0, 4);
+  const month = utcString.substring(5, 7);
+  const day = utcString.substring(8, 10);
+  const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return `${monthNames[parseInt(month) - 1]} ${parseInt(day)}, ${year}`;
 }
 
-function formatTimeRange(start: Date, end: Date) {
-  const s = start.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  const e = end.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
-  return `${s} – ${e}`;
+function formatTimeRangeUtc(startUtc: string, endUtc: string) {
+  // Parse UTC time strings and format as 12-hour time without timezone conversion
+  const startHour = parseInt(startUtc.substring(11, 13));
+  const startMinute = startUtc.substring(14, 16);
+  const endHour = parseInt(endUtc.substring(11, 13));
+  const endMinute = endUtc.substring(14, 16);
+  
+  const startPeriod = startHour >= 12 ? 'PM' : 'AM';
+  const endPeriod = endHour >= 12 ? 'PM' : 'AM';
+  
+  const startHour12 = startHour === 0 ? 12 : startHour > 12 ? startHour - 12 : startHour;
+  const endHour12 = endHour === 0 ? 12 : endHour > 12 ? endHour - 12 : endHour;
+  
+  return `${startHour12}:${startMinute} ${startPeriod} – ${endHour12}:${endMinute} ${endPeriod}`;
 }
 
 function formatDateTime(d: Date) {
